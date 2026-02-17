@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Fusion & Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+          --glass-bg: rgba(255, 255, 255, 0.7);
+          --glass-border: rgba(255, 255, 255, 0.4);
+          --text-primary: #0f172a;
+          --text-secondary: #64748b;
+          --bg-main: #f8fafc;
+          --accent: #3b82f6;
+          --hover-bg: rgba(59, 130, 246, 0.08);
+          --hover-border: rgba(59, 130, 246, 0.2);
+          
+          /* Shadow Layers for 3D */
+          --shadow-3d: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+          --shadow-hover: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+          
+          /* Dynamic Vibrant Variables */
+          --vib-1: #6366f1;
+          --vib-2: #a855f7;
+          --vib-3: #ec4899;
+        }
+
+        .dark-theme {
+          --glass-bg: rgba(15, 23, 42, 0.85);
+          --glass-border: rgba(255, 255, 255, 0.08);
+          --text-primary: #f8fafc;
+          --text-secondary: #94a3b8;
+          --bg-main: #020617;
+          --accent: #6366f1;
+          --hover-bg: rgba(99, 102, 241, 0.15);
+          --hover-border: rgba(99, 102, 241, 0.3);
+          --shadow-3d: 0 15px 35px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+        }
+
+        .vibrant-theme {
+          --glass-bg: rgba(255, 255, 255, 0.15);
+          --glass-border: rgba(255, 255, 255, 0.3);
+          --text-primary: #ffffff;
+          --text-secondary: rgba(255, 255, 255, 0.85);
+          --bg-main: var(--vib-1);
+          --accent: #ffffff;
+          --hover-bg: rgba(255, 255, 255, 0.2);
+          --hover-border: rgba(255, 255, 255, 0.4);
+          --shadow-3d: 0 20px 40px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        body { 
+          font-family: 'Plus Jakarta Sans', sans-serif; 
+          transition: background 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+          min-height: 100vh;
+          margin: 0;
+          color: var(--text-primary);
+        }
+
+        .bg-mesh {
+          position: fixed;
+          inset: 0;
+          z-index: -1;
+          background: var(--bg-main);
+          transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Perspective for true 3D Depth */
+        #root {
+          perspective: 1500px;
+        }
+
+        .glass-card {
+          background: var(--glass-bg);
+          backdrop-filter: blur(25px);
+          -webkit-backdrop-filter: blur(25px);
+          border: 1px solid var(--glass-border);
+          border-top: 1.5px solid rgba(255,255,255,0.5); /* Physical Highlighting */
+          box-shadow: var(--shadow-3d);
+          transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+          transform-style: preserve-3d;
+        }
+
+        .dark-theme .glass-card {
+          border-top: 1.5px solid rgba(255,255,255,0.1);
+        }
+
+        .hover-lift {
+          transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .hover-lift:hover {
+          transform: translateY(-8px) translateZ(15px);
+          box-shadow: var(--shadow-hover);
+        }
+        
+        /* 3D PUSH EFFECT - REFINED */
+        .push-active {
+          transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+          user-select: none;
+          cursor: pointer;
+        }
+        .push-active:active {
+          transform: translateY(3px) scale(0.97) !important;
+          box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.05) !important;
+          filter: brightness(0.96);
+        }
+
+        /* Menu Option Highlight Sync */
+        .menu-option {
+          transition: all 0.2s ease;
+          border: 1px solid transparent;
+        }
+        .menu-option:hover {
+          background: var(--hover-bg);
+          border-color: var(--hover-border);
+          transform: scale(1.02);
+        }
+
+        .vibrant-theme .glass-card {
+           border-top: 1.5px solid rgba(255,255,255,0.4);
+           text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .neo-inset {
+          box-shadow: inset 4px 4px 10px rgba(0,0,0,0.06), inset -4px -4px 10px rgba(255,255,255,0.04);
+          background: rgba(0, 0, 0, 0.02);
+        }
+        
+        .text-primary { color: var(--text-primary); }
+        .text-secondary { color: var(--text-secondary); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { 
+          background: rgba(0, 0, 0, 0.1); 
+          border-radius: 10px; 
+        }
+        .dark-theme ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); }
+        .vibrant-theme ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "react": "https://esm.sh/react@^19.2.4",
+    "@google/genai": "https://esm.sh/@google/genai@^1.41.0",
+    "recharts": "https://esm.sh/recharts@^3.7.0",
+    "lucide-react": "https://esm.sh/lucide-react@^0.570.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
+  }
+}
+</script>
+</head>
+<body>
+    <div id="root"></div>
+</body>
+</html>
